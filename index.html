@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Web Share clean-link test</title>
+<style>
+  body { font-family: sans-serif; padding: 24px; font-size: 18px; }
+  button { font-size: 20px; padding: 16px 24px; margin: 12px 0; display: block; }
+  code { background: #eee; padding: 4px; word-break: break-all; display: block; margin: 8px 0; }
+  #log { margin-top: 20px; white-space: pre-wrap; background: #f5f5f5; padding: 12px; }
+</style>
+</head>
+<body>
+<h2>Web Share clean-link leak test (Android)</h2>
+
+<p>URL that will be shared (contains a fake tracking param, <code>si=</code>,
+the same param YouTube uses and that Brave's clean-link filter is supposed
+to strip):</p>
+<code id="url">https://youtu.be/dQw4w9WgXcQ?si=TRACKING_LEAK_TEST_12345</code>
+
+<button id="shareBtn">navigator.share() this URL</button>
+
+<div id="log"></div>
+
+<script>
+const log = document.getElementById('log');
+const url = document.getElementById('url').textContent;
+
+if (!navigator.share) {
+  log.textContent = 'navigator.share is NOT available in this browser/context.';
+} else {
+  log.textContent = 'navigator.share is available. Tap the button, then pick "Copy" in the share sheet and paste it somewhere to see what URL actually went out.';
+}
+
+document.getElementById('shareBtn').addEventListener('click', async () => {
+  try {
+    await navigator.share({ url });
+    log.textContent = 'Share call completed (or sheet dismissed). Now paste what you copied/sent to check whether si=TRACKING_LEAK_TEST_12345 is still there.';
+  } catch (e) {
+    log.textContent = 'Share failed/cancelled: ' + e;
+  }
+});
+</script>
+</body>
+</html>
